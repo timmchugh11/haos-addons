@@ -15,9 +15,13 @@ OPENWRT_HOST=$(bashio::config 'openwrt_host')
 OPENWRT_PROTOCOL=$(bashio::config 'openwrt_protocol')
 OPENWRT_USERNAME=$(bashio::config 'openwrt_username')
 OPENWRT_PASSWORD=$(bashio::config 'openwrt_password')
+OPENWRT_AP_HOST=$(bashio::config 'openwrt_ap_host')
+OPENWRT_AP_USERNAME=$(bashio::config 'openwrt_ap_username')
+OPENWRT_AP_PASSWORD=$(bashio::config 'openwrt_ap_password')
 
 export DISH_HOST DISH_PORT ROUTER_HOST ROUTER_PORT
 export BYPASS_MODE OPENWRT_FILL_ROUTER_BLANKS OPENWRT_HOST OPENWRT_PROTOCOL OPENWRT_USERNAME OPENWRT_PASSWORD
+export OPENWRT_AP_HOST OPENWRT_AP_USERNAME OPENWRT_AP_PASSWORD
 
 bashio::log.info "Dish:   ${DISH_HOST}:${DISH_PORT}"
 bashio::log.info "Router: ${ROUTER_HOST}:${ROUTER_PORT}"

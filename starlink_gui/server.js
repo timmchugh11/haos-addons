@@ -24,9 +24,19 @@ const OPENWRT_HOST     = process.env.OPENWRT_HOST     || '192.168.1.1';
 const OPENWRT_PROTOCOL = process.env.OPENWRT_PROTOCOL || 'http';
 const OPENWRT_USERNAME = process.env.OPENWRT_USERNAME || 'root';
 const OPENWRT_PASSWORD = process.env.OPENWRT_PASSWORD || '';
+// Optional second access point whose Wi-Fi clients should be listed (bashio gives "null" for an unset option)
+const optional = v => (v && v !== 'null' ? v : '');
+const OPENWRT_AP_HOST     = optional(process.env.OPENWRT_AP_HOST);
+const OPENWRT_AP_USERNAME = optional(process.env.OPENWRT_AP_USERNAME) || 'root';
+const OPENWRT_AP_PASSWORD = optional(process.env.OPENWRT_AP_PASSWORD);
 
 function owrtConfig() {
-    return { protocol: OPENWRT_PROTOCOL, host: OPENWRT_HOST, username: OPENWRT_USERNAME, password: OPENWRT_PASSWORD };
+    return {
+        protocol: OPENWRT_PROTOCOL, host: OPENWRT_HOST, username: OPENWRT_USERNAME, password: OPENWRT_PASSWORD,
+        ap: OPENWRT_AP_HOST
+            ? { protocol: OPENWRT_PROTOCOL, host: OPENWRT_AP_HOST, username: OPENWRT_AP_USERNAME, password: OPENWRT_AP_PASSWORD }
+            : null,
+    };
 }
 
 // Read HTML files once at startup for ingress-path injection
@@ -353,6 +363,7 @@ app.get('/api/router/networks', async (req, res) => {
                     clientsEthernet: s.clientsEthernet,
                     clients2ghz:     s.clients2ghz,
                     clients5ghz:     s.clients5ghz,
+                    clients6ghz:     s.clients6ghz,
                 }],
                 _source: 'openwrt',
             };
@@ -584,12 +595,8 @@ app.get('/api/router/summary', async (req, res) => {
     const bypass = BYPASS_MODE || req.query.bypass === '1' || req.query.bypass === 'true';
 
     if (bypass && OPENWRT_FILL_ROUTER_BLANKS) {
-        const summary = await getOpenwrtRouterSummary({
-            protocol: OPENWRT_PROTOCOL,
-            host: OPENWRT_HOST,
-            username: OPENWRT_USERNAME,
-            password: OPENWRT_PASSWORD,
-        }).catch(e => ({ ...bypassPlaceholder(), provider: 'openwrt', error: e.message }));
+        const summary = await getOpenwrtRouterSummary(owrtConfig())
+            .catch(e => ({ ...bypassPlaceholder(), provider: 'openwrt', error: e.message }));
         return res.json({ ok: true, data: summary });
     }
 
@@ -666,39 +673,25 @@ function owrtHandle(res, fn) {
 }
 
 app.get('/api/openwrt/status', (req, res) => {
-    owrtHandle(res, () => getOpenwrtRouterSummary({
-        protocol: OPENWRT_PROTOCOL,
-        host: req.query.host || OPENWRT_HOST,
-        username: OPENWRT_USERNAME,
-        password: OPENWRT_PASSWORD,
-    }));
+    owrtHandle(res, () => getOpenwrtRouterSummary(owrtConfig()));
 });
 
 app.get('/api/openwrt/interfaces', (req, res) => {
     owrtHandle(res, async () => {
-        const summary = await getOpenwrtRouterSummary({
-            protocol: OPENWRT_PROTOCOL,
-            host: req.query.host || OPENWRT_HOST,
-            username: OPENWRT_USERNAME,
-            password: OPENWRT_PASSWORD,
-        });
+        const summary = await getOpenwrtRouterSummary(owrtConfig());
         return { wan: summary.raw?.wan ?? null, lan: summary.raw?.lan ?? null };
     });
 });
 
 app.get('/api/openwrt/clients', (req, res) => {
     owrtHandle(res, async () => {
-        const summary = await getOpenwrtRouterSummary({
-            protocol: OPENWRT_PROTOCOL,
-            host: req.query.host || OPENWRT_HOST,
-            username: OPENWRT_USERNAME,
-            password: OPENWRT_PASSWORD,
-        });
+        const summary = await getOpenwrtRouterSummary(owrtConfig());
         return {
             totalClients:    summary.totalClients,
             clientsEthernet: summary.clientsEthernet,
             clients2ghz:     summary.clients2ghz,
             clients5ghz:     summary.clients5ghz,
+            clients6ghz:     summary.clients6ghz,
             leases:          summary.raw?.leases ?? null,
         };
     });

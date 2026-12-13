@@ -1416,6 +1416,7 @@ async function refreshDashboard() {
       clientsEthernet: routerSumm.clientsEthernet,
       clients2ghz:     routerSumm.clients2ghz,
       clients5ghz:     routerSumm.clients5ghz,
+      clients6ghz:     routerSumm.clients6ghz,
     };
     document.getElementById('dash-dish-summary').innerHTML = renderKVTable(dishSummary);
     document.getElementById('dash-router-summary').innerHTML = renderKVTable(routerSummary);

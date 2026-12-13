@@ -1,6 +1,6 @@
 name: "Starlink GUI"
 description: "Full router-style admin interface for your local Starlink dish and WiFi router via gRPC"
-version: "1.1.37"
+version: "1.1.38"
 slug: "starlink_gui"
 init: false
 stage: "stable"
@@ -41,6 +41,9 @@ options:
   openwrt_protocol: "http"
   openwrt_username: "root"
   openwrt_password: ""
+  openwrt_ap_host: ""
+  openwrt_ap_username: "root"
+  openwrt_ap_password: ""
 
 schema:
   dish_host: str
@@ -53,3 +56,6 @@ schema:
   openwrt_protocol: list(http|https)
   openwrt_username: str
   openwrt_password: password
+  openwrt_ap_host: str?
+  openwrt_ap_username: str?
+  openwrt_ap_password: password?

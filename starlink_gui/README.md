@@ -63,6 +63,9 @@ may need static routes or different IP settings.
 | `openwrt_protocol` | `http` | `http` or `https` |
 | `openwrt_username` | `root` | OpenWrt ubus login username |
 | `openwrt_password` | _(empty)_ | OpenWrt ubus login password |
+| `openwrt_ap_host` | _(empty)_ | Second OpenWrt access point whose Wi-Fi clients should be listed (optional) |
+| `openwrt_ap_username` | `root` | Login for that access point |
+| `openwrt_ap_password` | _(empty)_ | Password for that access point |
 
 These values are read at add-on startup from HA options and cannot be changed
 from the web UI — restart the add-on after changing them in HA.
@@ -79,7 +82,7 @@ populated with data from the OpenWrt router via ubus JSON-RPC:
 | Router page | OpenWrt source |
 |---|---|
 | Status | `system.board`, `system.info`, `network.interface dump` |
-| Clients | `zyxel.ap get_clients` (with DHCP lease merge) or `luci-rpc.getDHCPLeases` |
+| Clients | Wi-Fi clients from `zyxel.ap get_clients` and `iwinfo assoclist` (router and second AP), merged with DHCP leases. A leased device not on Wi-Fi is listed as Ethernet only if it is currently reachable |
 | Interfaces | `network.device status` |
 | Networks | `network.interface dump` |
 | Diagnostics | Not available in bypass mode |
@@ -247,4 +250,4 @@ python test_endpoint.py                          # full test
 
 ## Current Version
 
-The add-on version is `1.1.37`.
+The add-on version is `1.1.38`.
